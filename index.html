@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SlayDay-Habits with Attitude</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --border-color: #e5e7eb;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #1f2937;
+            --bg-secondary: #111827;
+            --text-primary: #f9fafb;
+            --text-secondary: #d1d5db;
+            --border-color: #374151;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: var(--bg-primary);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: var(--border-color);
+            transform: rotate(180deg);
+        }
+
+        .add-habit {
+            background: var(--bg-primary);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        .add-habit h3 {
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .habit-input {
+            flex: 1;
+            min-width: 250px;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .habit-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+            padding: 8px 12px;
+            font-size: 14px;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: scale(1.05);
+        }
+
+        .habits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .habit-card {
+            background: var(--bg-primary);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .habit-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .habit-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .habit-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .streak-display {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .progress-container {
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: var(--border-color);
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success-color), #059669);
+            border-radius: 5px;
+            transition: width 0.8s ease;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin: 15px 0;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .calendar-day.completed {
+            background: var(--success-color);
+            color: white;
+            border-color: var(--success-color);
+            transform: scale(1.1);
+        }
+
+        .calendar-day.today {
+            border-color: var(--primary-color);
+            border-width: 3px;
+        }
+
+        .calendar-day:hover {
+            transform: scale(1.05);
+            border-color: var(--primary-color);
+        }
+
+        .toggle-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .toggle-btn.completed {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+            color: white;
+        }
+
+        .toggle-btn:not(.completed) {
+            background: var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .toggle-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .motivational-quote {
+            background: linear-gradient(135deg, var(--warning-color), #d97706);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+            font-style: italic;
+            font-size: 1.1rem;
+            box-shadow: var(--shadow);
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .confetti {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .habit-input {
+                min-width: 100%;
+            }
+            
+            .habits-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            <h1>🎯SlayDay-Habits with Attitude </h1>
+            <p>Build lasting habits, one day at a time</p>
+        </div>
+
+        <div class="add-habit">
+            <h3>➕ Add New Habit</h3>
+            <div class="input-group">
+                <input type="text" id="habitInput" class="habit-input" placeholder="Enter a new habit (e.g., 'Drink 8 glasses of water')" maxlength="50">
+                <button class="btn btn-primary" onclick="addHabit()">Add Habit</button>
+            </div>
+        </div>
+
+        <div id="motivationalQuote"></div>
+
+        <div id="habitsContainer" class="habits-grid"></div>
+    </div>
+
+    <script>
+        // In-memory storage (replaces localStorage for this environment)
+        let habitData = {
+            habits: [],
+            theme: 'light'
+        };
+
+        const motivationalQuotes = [
+            "🔥 You're on fire! Keep the streak alive!",
+            "⭐ Small steps lead to big changes!",
+            "💪 Consistency is the mother of mastery!",
+            "🚀 You're building something amazing!",
+            "🏆 Champions are made of daily habits!",
+            "✨ Progress, not perfection!",
+            "🌟 Every day is a new opportunity!",
+            "💎 Habits are the compound interest of self-improvement!",
+            "🎯 Stay focused on your goals!",
+            "🌈 You're creating your future, one habit at a time!"
+        ];
+
+        // Initialize app
+        function init() {
+            // Load theme
+            document.documentElement.setAttribute('data-theme', habitData.theme);
+            updateThemeIcon();
+            
+            // Load habits
+            renderHabits();
+            
+            // Add enter key listener
+            document.getElementById('habitInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addHabit();
+                }
+            });
+        }
+
+        function saveData() {
+            // In a real app, this would save to localStorage
+            // localStorage.setItem('habitTrackerData', JSON.stringify(habitData));
+        }
+
+        function addHabit() {
+            const input = document.getElementById('habitInput');
+            const habitName = input.value.trim();
+            
+            if (!habitName) {
+                alert('Please enter a habit name!');
+                return;
+            }
+            
+            if (habitData.habits.some(h => h.name.toLowerCase() === habitName.toLowerCase())) {
+                alert('This habit already exists!');
+                return;
+            }
+            
+            const newHabit = {
+                id: Date.now(),
+                name: habitName,
+                completions: {},
+                streak: 0,
+                bestStreak: 0,
+                created: new Date().toISOString()
+            };
+            
+            habitData.habits.push(newHabit);
+            saveData();
+            renderHabits();
+            input.value = '';
+            
+            // Show success animation
+            input.style.transform = 'scale(1.05)';
+            setTimeout(() => {
+                input.style.transform = 'scale(1)';
+            }, 200);
+        }
+
+        function deleteHabit(id) {
+            if (confirm('Are you sure you want to delete this habit?')) {
+                habitData.habits = habitData.habits.filter(h => h.id !== id);
+                saveData();
+                renderHabits();
+            }
+        }
+
+        function toggleHabit(id, date = null) {
+            const habit = habitData.habits.find(h => h.id === id);
+            if (!habit) return;
+            
+            const targetDate = date || getDateString(new Date());
+            
+            if (habit.completions[targetDate]) {
+                delete habit.completions[targetDate];
+            } else {
+                habit.completions[targetDate] = true;
+            }
+            
+            updateStreaks(habit);
+            saveData();
+            renderHabits();
+            
+            // Check for milestone celebration
+            if (habit.streak > 0 && habit.streak % 7 === 0) {
+                showConfetti();
+                showMotivationalQuote();
+            }
+        }
+
+        function updateStreaks(habit) {
+            let currentStreak = 0;
+            let maxStreak = 0;
+            const today = new Date();
+            
+            // Calculate current streak (consecutive days from today backwards)
+            for (let i = 0; i < 365; i++) {
+                const date = new Date(today);
+                date.setDate(date.getDate() - i);
+                const dateStr = getDateString(date);
+                
+                if (habit.completions[dateStr]) {
+                    currentStreak++;
+                    maxStreak = Math.max(maxStreak, currentStreak);
+                } else {
+                    if (i === 0) {
+                        currentStreak = 0;
+                    }
+                    break;
+                }
+            }
+            
+            // Calculate best streak ever
+            let tempStreak = 0;
+            const allDates = Object.keys(habit.completions).sort();
+            
+            for (let i = 0; i < allDates.length; i++) {
+                const currentDate = new Date(allDates[i]);
+                const nextDate = i < allDates.length - 1 ? new Date(allDates[i + 1]) : null;
+                
+                tempStreak++;
+                
+                if (!nextDate || (nextDate - currentDate) / (1000 * 60 * 60 * 24) > 1) {
+                    maxStreak = Math.max(maxStreak, tempStreak);
+                    tempStreak = 0;
+                }
+            }
+            
+            habit.streak = currentStreak;
+            habit.bestStreak = Math.max(habit.bestStreak, maxStreak);
+        }
+
+        function getDateString(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        function renderHabits() {
+            const container = document.getElementById('habitsContainer');
+            
+            if (habitData.habits.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h3>No habits yet!</h3>
+                        <p>Add your first habit above to get started on your journey.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = habitData.habits.map(habit => {
+                const today = getDateString(new Date());
+                const isCompletedToday = habit.completions[today];
+                const progressPercentage = Math.min((habit.streak / 7) * 100, 100);
+                
+                return `
+                    <div class="habit-card">
+                        <div class="habit-header">
+                            <div class="habit-name">${habit.name}</div>
+                            <div class="streak-display">🔥 ${habit.streak} days</div>
+                        </div>
+                        
+                        <div class="progress-container">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${progressPercentage}%"></div>
+                            </div>
+                            <small style="color: var(--text-secondary)">
+                                Progress to 7-day milestone • Best: ${habit.bestStreak} days
+                            </small>
+                        </div>
+                        
+                        <div class="calendar">
+                            ${generateCalendar(habit)}
+                        </div>
+                        
+                        <button class="toggle-btn ${isCompletedToday ? 'completed' : ''}" 
+                                onclick="toggleHabit(${habit.id})">
+                            ${isCompletedToday ? '✅ Completed Today!' : '⭕ Mark as Done'}
+                        </button>
+                        
+                        <button class="btn btn-danger" onclick="deleteHabit(${habit.id})" 
+                                style="margin-top: 10px; width: 100%;">
+                            🗑️ Delete Habit
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function generateCalendar(habit) {
+            const today = new Date();
+            const calendar = [];
+            
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date(today);
+                date.setDate(date.getDate() - i);
+                const dateStr = getDateString(date);
+                const dayName = date.toLocaleDateString('en', { weekday: 'short' });
+                const dayNum = date.getDate();
+                const isToday = i === 0;
+                
+                // Check completion based on habit type
+                let isCompleted = false;
+                if (habit.targetTime > 0) {
+                    const timeEntry = habit.timeEntries?.[dateStr];
+                    isCompleted = habit.completions[dateStr] || (timeEntry && timeEntry.actualTime >= habit.targetTime);
+                } else {
+                    isCompleted = habit.completions[dateStr];
+                }
+                
+                calendar.push(`
+                    <div class="calendar-day ${isCompleted ? 'completed' : ''} ${isToday ? 'today' : ''}"
+                         onclick="toggleHabit(${habit.id}, '${dateStr}')"
+                         title="${dayName}, ${date.toLocaleDateString()}${habit.targetTime > 0 && habit.timeEntries?.[dateStr] ? ' - ' + formatTime(habit.timeEntries[dateStr].actualTime) : ''}">
+                        <div style="font-size: 0.7rem;">${dayName}</div>
+                        <div>${dayNum}</div>
+                    </div>
+                `);
+            }
+            
+            return calendar.join('');
+        }
+
+        function generateTimeTracker(habit, today, timeEntry) {
+            const targetTimeFormatted = formatTime(habit.targetTime);
+            const actualTimeFormatted = formatTime(timeEntry.actualTime);
+            const isTimerRunning = habitData.timers[habit.id] !== undefined;
+            const timeProgress = habit.targetTime > 0 ? Math.min((timeEntry.actualTime / habit.targetTime) * 100, 100) : 0;
+            
+            return `
+                <div class="time-tracker">
+                    <div class="time-display">
+                        <div class="target-time">🎯 Target: ${targetTimeFormatted}</div>
+                        <div class="actual-time">⏱️ Today: ${actualTimeFormatted}</div>
+                    </div>
+                    
+                    <div class="time-progress">
+                        <div class="time-progress-fill" style="width: ${timeProgress}%"></div>
+                    </div>
+                    
+                    <div class="time-input-controls">
+                        <span style="font-size: 0.9rem;">Add time:</span>
+                        <input type="number" id="addHours_${habit.id}" placeholder="H" min="0" max="23">
+                        <input type="number" id="addMinutes_${habit.id}" placeholder="M" min="0" max="59">
+                        <button class="time-btn add" onclick="addTime(${habit.id})">+ Add</button>
+                        <button class="time-btn subtract" onclick="subtractTime(${habit.id})">- Remove</button>
+                    </div>
+                    
+                    <div class="timer-controls">
+                        <button class="timer-btn start" onclick="startTimer(${habit.id})" ${isTimerRunning ? 'disabled' : ''}>
+                            ${isTimerRunning ? '⏳ Running...' : '▶️ Start Timer'}
+                        </button>
+                        <button class="timer-btn pause" onclick="pauseTimer(${habit.id})" ${!isTimerRunning ? 'disabled' : ''}>
+                            ⏸️ Pause
+                        </button>
+                        <button class="timer-btn stop" onclick="resetTimer(${habit.id})">🔄 Reset Day</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function formatTime(minutes) {
+            const hours = Math.floor(minutes / 60);
+            const mins = minutes % 60;
+            if (hours === 0) return `${mins}min`;
+            if (mins === 0) return `${hours}hr`;
+            return `${hours}hr ${mins}min`;
+        }
+
+        function addTime(habitId) {
+            const hours = parseInt(document.getElementById(`addHours_${habitId}`).value) || 0;
+            const minutes = parseInt(document.getElementById(`addMinutes_${habitId}`).value) || 0;
+            const totalMinutes = (hours * 60) + minutes;
+            
+            if (totalMinutes <= 0) {
+                alert('Please enter a valid time amount!');
+                return;
+            }
+            
+            const habit = habitData.habits.find(h => h.id === habitId);
+            const today = getDateString(new Date());
+            
+            if (!habit.timeEntries) habit.timeEntries = {};
+            if (!habit.timeEntries[today]) habit.timeEntries[today] = { actualTime: 0 };
+            
+            habit.timeEntries[today].actualTime += totalMinutes;
+            
+            // Clear inputs
+            document.getElementById(`addHours_${habitId}`).value = '';
+            document.getElementById(`addMinutes_${habitId}`).value = '';
+            
+            updateStreaks(habit);
+            saveData();
+            renderHabits();
+        }
+
+        function subtractTime(habitId) {
+            const hours = parseInt(document.getElementById(`addHours_${habitId}`).value) || 0;
+            const minutes = parseInt(document.getElementById(`addMinutes_${habitId}`).value) || 0;
+            const totalMinutes = (hours * 60) + minutes;
+            
+            if (totalMinutes <= 0) {
+                alert('Please enter a valid time amount to remove!');
+                return;
+            }
+            
+            const habit = habitData.habits.find(h => h.id === habitId);
+            const today = getDateString(new Date());
+            
+            if (!habit.timeEntries) habit.timeEntries = {};
+            if (!habit.timeEntries[today]) habit.timeEntries[today] = { actualTime: 0 };
+            
+            habit.timeEntries[today].actualTime = Math.max(0, habit.timeEntries[today].actualTime - totalMinutes);
+            
+            // Clear inputs
+            document.getElementById(`addHours_${habitId}`).value = '';
+            document.getElementById(`addMinutes_${habitId}`).value = '';
+            
+            updateStreaks(habit);
+            saveData();
+            renderHabits();
+        }
+
+        function startTimer(habitId) {
+            if (habitData.timers[habitId]) return; // Already running
+            
+            habitData.timers[habitId] = {
+                startTime: Date.now(),
+                interval: setInterval(() => {
+                    updateTimerDisplay(habitId);
+                }, 1000)
+            };
+            
+            renderHabits();
+        }
+
+        function pauseTimer(habitId) {
+            const timer = habitData.timers[habitId];
+            if (!timer) return;
+            
+            const elapsedMinutes = Math.floor((Date.now() - timer.startTime) / (1000 * 60));
+            
+            // Add elapsed time to habit
+            const habit = habitData.habits.find(h => h.id === habitId);
+            const today = getDateString(new Date());
+            
+            if (!habit.timeEntries) habit.timeEntries = {};
+            if (!habit.timeEntries[today]) habit.timeEntries[today] = { actualTime: 0 };
+            
+            habit.timeEntries[today].actualTime += elapsedMinutes;
+            
+            // Clear timer
+            clearInterval(timer.interval);
+            delete habitData.timers[habitId];
+            
+            updateStreaks(habit);
+            saveData();
+            renderHabits();
+        }
+
+        function resetTimer(habitId) {
+            // Stop timer if running
+            if (habitData.timers[habitId]) {
+                clearInterval(habitData.timers[habitId].interval);
+                delete habitData.timers[habitId];
+            }
+            
+            // Reset today's time
+            const habit = habitData.habits.find(h => h.id === habitId);
+            const today = getDateString(new Date());
+            
+            if (habit.timeEntries && habit.timeEntries[today]) {
+                habit.timeEntries[today].actualTime = 0;
+            }
+            
+            updateStreaks(habit);
+            saveData();
+            renderHabits();
+        }
+
+        function updateTimerDisplay(habitId) {
+            // This function would update the display in real-time
+            // For now, we'll just refresh the habits every minute
+            const timer = habitData.timers[habitId];
+            if (timer) {
+                const elapsedMinutes = Math.floor((Date.now() - timer.startTime) / (1000 * 60));
+                if (elapsedMinutes > 0) {
+                    const habit = habitData.habits.find(h => h.id === habitId);
+                    const today = getDateString(new Date());
+                    
+                    if (!habit.timeEntries) habit.timeEntries = {};
+                    if (!habit.timeEntries[today]) habit.timeEntries[today] = { actualTime: 0 };
+                    
+                    // Update display without adding to stored time yet
+                    renderHabits();
+                }
+            }
+        }
+
+        function toggleTheme() {
+            habitData.theme = habitData.theme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', habitData.theme);
+            updateThemeIcon();
+            saveData();
+        }
+
+        function updateThemeIcon() {
+            const btn = document.querySelector('.theme-toggle');
+            btn.textContent = habitData.theme === 'light' ? '🌙' : '☀️';
+        }
+
+        function showConfetti() {
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.width = confetti.style.height = Math.random() * 10 + 5 + 'px';
+                    confetti.style.animation = `confetti-fall ${Math.random() * 3 + 2}s linear forwards`;
+                    
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, 5000);
+                }, Math.random() * 1000);
+            }
+        }
+
+        function showMotivationalQuote() {
+            const quoteContainer = document.getElementById('motivationalQuote');
+            const randomQuote = motivationalQuotes[Math.floor(Math.random() * motivationalQuotes.length)];
+            
+            quoteContainer.innerHTML = `
+                <div class="motivational-quote">
+                    ${randomQuote}
+                </div>
+            `;
+            
+            setTimeout(() => {
+                quoteContainer.innerHTML = '';
+            }, 5000);
+        }
+
+        // Initialize the app
+        init();
+    </script>
+</body>
+</html> 
